@@ -1073,6 +1073,11 @@ fn get_api_server_(api: String, custom: String) -> String {
     if !api.is_empty() {
         return api.to_owned();
     }
+    // A build-time API_SERVER wins over deriving one from the rendezvous server, but only
+    // while the user has not pointed the client at a rendezvous server of their own.
+    if custom.is_empty() && !config::BUILTIN_API_SERVER.is_empty() {
+        return config::BUILTIN_API_SERVER.to_owned();
+    }
     let s0 = get_custom_rendezvous_server(custom);
     if !s0.is_empty() {
         let s = crate::increase_port(&s0, -2);

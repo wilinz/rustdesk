@@ -1,0 +1,43 @@
+name: Custom Server Build
+
+# Builds clients with a self-hosted server baked in. Everything is passed as a
+# workflow_dispatch input, so no repository secrets are involved.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rendezvous-server:
+        description: "hbbs host, e.g. rd.example.com (port optional, defaults to 21116)"
+        type: string
+        required: true
+      rs-pub-key:
+        description: "Contents of the hbbs id_ed25519.pub"
+        type: string
+        required: true
+      api-server:
+        description: "API server URL, e.g. https://api.example.com (leave empty to derive http://<hbbs-host>:21114)"
+        type: string
+        required: false
+        default: ""
+      platforms:
+        description: "Platforms to build, comma separated, or 'all'. Known: windows, windows-sciter, macos, ios, android, linux, linux-sciter, appimage, flatpak, web"
+        type: string
+        default: "windows,linux,android"
+      upload-tag:
+        description: "Release tag the artifacts are published under"
+        type: string
+        default: "custom"
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    permissions:
+      contents: write
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.upload-tag }}
+      rendezvous-server: ${{ inputs.rendezvous-server }}
+      rs-pub-key: ${{ inputs.rs-pub-key }}
+      api-server: ${{ inputs.api-server }}
+      platforms: ${{ inputs.platforms }}
